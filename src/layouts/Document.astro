@@ -1,0 +1,54 @@
+---
+import { profile, route, type Language } from "../data/portfolio";
+import "../styles/site.css";
+
+interface Props {
+  language: Language;
+  path: string;
+  title?: string;
+  description: string;
+}
+
+const { language, path, title, description } = Astro.props;
+const es = language === "es";
+const home = route(language);
+const canonical = new URL(route(language, path), Astro.site);
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role[language]}`;
+---
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f7f2" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="alternate" hreflang="es" href={new URL(route("es", path), Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(route("en", path), Astro.site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content={es ? "es_AR" : "en_US"} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{es ? "Saltar al contenido" : "Skip to content"}</a>
+    <header class="site-header wrap">
+      <a class="brand" href={home}><span class="mark" aria-hidden="true">CU</span><span>{profile.name}</span></a>
+      <nav aria-label={es ? "Principal" : "Main"}>
+        <a href={`${home}#proyectos`}>{es ? "Proyectos" : "Projects"}</a>
+        <a href={route(language, "cv")} aria-current={path === "cv" ? "page" : undefined}>{es ? "CV" : "Résumé"}</a>
+        <a class="language" href={route(es ? "en" : "es", path)} lang={es ? "en" : "es"} hreflang={es ? "en" : "es"}>{es ? "English" : "Español"}</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer wrap">
+      <span>{profile.name}</span>
+      <div><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a></div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+---
+import { experience, otherProjects, profile, projects, route, type Language } from "../data/portfolio";
+const { language } = Astro.props as { language: Language };
+const es = language === "es";
+---
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">{profile.location} · {es ? "Trabajo remoto" : "Remote work"}</p>
+    <h1>{profile.name}</h1>
+    <p class="role">{profile.role[language]}</p>
+    <p class="lede">{profile.intro[language]}</p>
+    <div class="actions">
+      <a class="button primary" href="#proyectos">{es ? "Ver proyectos" : "View projects"}</a>
+      <a class="button" href={route(language, "cv")}>{es ? "Ver CV" : "View résumé"}</a>
+    </div>
+  </div>
+  <aside class="hero-project" aria-label={es ? "Proyecto principal" : "Featured project"}>
+    <p class="eyebrow">Tienda API</p>
+    <p class="hero-endpoint"><code>GET /api/products</code></p>
+    <p>{es ? "Consulta pública del catálogo con filtros y paginación." : "Public catalog endpoint with filtering and pagination."}</p>
+    <div class="hero-rule"></div>
+    <p class="hero-endpoint"><code>POST /api/products</code></p>
+    <p>{es ? "Creación de productos con permiso de administrador." : "Product creation requires administrator access."}</p>
+    <a class="text-link" href={route(language, "proyectos/tienda-api")}>{es ? "Explorar la API" : "Explore the API"}</a>
+  </aside>
+</section>
+
+<section class="section" id="proyectos" aria-labelledby="project-title">
+  <header class="section-heading"><h2 id="project-title">{es ? "Proyectos seleccionados" : "Selected projects"}</h2></header>
+  <div class="projects">
+    {projects.map((project) => (
+      <article class="project">
+        <p class="eyebrow">{project.area[language]}</p>
+        <h3><a href={route(language, `proyectos/${project.id}`)}>{project.name}</a></h3>
+        <p>{project.summary[language]}</p>
+        <ul class="tags" aria-label={es ? "Tecnologías" : "Technologies"}>
+          {project.stack.map((item) => <li>{item}</li>)}
+        </ul>
+      </article>
+    ))}
+  </div>
+  <div class="subsection">
+    <h3>{es ? "Más código" : "More code"}</h3>
+    <ul class="plain repository-list">
+      {otherProjects.map((project) => (
+        <li><a href={`${profile.github}/${project.id}`}>{project.name}</a><span>{project.text[language]}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="experience-title">
+  <header class="section-heading"><h2 id="experience-title">{es ? "Experiencia" : "Experience"}</h2></header>
+  <div class="experience">
+    {experience.map((entry) => (
+      <article>
+        <p class="eyebrow">{entry.organization}</p>
+        <h3>{entry.title[language]}</h3>
+        <p>{entry.text[language]}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="contact" aria-labelledby="contact-title">
+  <div>
+    <h2 id="contact-title">{es ? "Hablemos" : "Let’s connect"}</h2>
+    <p>{es ? "Me interesan roles remotos de Backend y Full-Stack." : "I’m interested in remote backend and full-stack roles."}</p>
+  </div>
+  <div class="actions">
+    <a class="button primary" href={profile.linkedin}>LinkedIn</a>
+    <a class="button" href={profile.github}>GitHub</a>
+  </div>
+</section>

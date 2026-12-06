@@ -1,0 +1,56 @@
+---
+import { experience, profile, skills, type Language } from "../data/portfolio";
+const { language } = Astro.props as { language: Language };
+const es = language === "es";
+---
+<article class="inner resume">
+  <header class="inner-header">
+    <p class="eyebrow">{es ? "Currículum" : "Résumé"}</p>
+    <h1>{profile.name}</h1>
+    <p class="role">{profile.role[language]}</p>
+    <p class="lede">{profile.intro[language]}</p>
+    <p>{profile.location} · {es ? "Trabajo remoto" : "Remote work"}</p>
+    <div class="actions">
+      <a class="text-link" href={profile.linkedin}>LinkedIn</a>
+      <a class="text-link" href={profile.github}>GitHub</a>
+      <button class="button print-button" type="button" hidden>{es ? "Imprimir / guardar PDF" : "Print / save PDF"}</button>
+    </div>
+  </header>
+  <section>
+    <h2>{es ? "Experiencia" : "Experience"}</h2>
+    {experience.map((entry) => (
+      <div class="resume-entry">
+        <h3>{entry.organization}</h3>
+        <p><strong>{entry.title[language]}</strong></p>
+        <p>{entry.text[language]}</p>
+      </div>
+    ))}
+  </section>
+  <section>
+    <h2>{es ? "Formación" : "Education"}</h2>
+    <ul>
+      <li>Universidad Siglo 21 · Licenciatura en Informática ({es ? "en curso" : "computer science degree, in progress"})</li>
+      <li>{es ? "Técnico Universitario en Programación · título finalizado" : "University Technician in Programming · completed credential"}</li>
+      <li>{es ? "Programación Backend" : "Backend Programming"} · Coderhouse</li>
+      <li>Getting Started with Cisco Packet Tracer · Cisco Networking Academy</li>
+      <li><a href={`${profile.github}/ethical-hacking-portfolio`}>{es ? "Bitácora de formación en Linux, redes y seguridad" : "Linux, networking, and security study log"}</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>{es ? "Habilidades" : "Skills"}</h2>
+    <dl class="skill-list">
+      {skills.map((skill) => <div><dt>{skill.label[language]}</dt><dd>{skill.tools}</dd></div>)}
+    </dl>
+  </section>
+  <section>
+    <h2>{es ? "Idiomas" : "Languages"}</h2>
+    <p>{es ? "Español nativo · Inglés B1" : "Native Spanish · English B1"}</p>
+  </section>
+</article>
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>(".print-button");
+  if (printButton) {
+    printButton.hidden = false;
+    printButton.addEventListener("click", () => window.print());
+  }
+</script>

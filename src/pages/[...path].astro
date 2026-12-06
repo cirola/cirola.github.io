@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from "astro";
+import Case from "../components/Case.astro";
+import Home from "../components/Home.astro";
+import Resume from "../components/Resume.astro";
+import { languages, profile, projects, route, type Language, type Project } from "../data/portfolio";
+import Document from "../layouts/Document.astro";
+
+export const getStaticPaths = (() => languages.flatMap((language) => [
+  { path: "", project: undefined },
+  { path: "cv", project: undefined },
+  ...projects.map((project) => ({ path: `proyectos/${project.id}`, project })),
+].map(({ path, project }) => ({
+  params: { path: route(language, path).slice(1, -1) || undefined },
+  props: { language, path, project },
+})))) satisfies GetStaticPaths;
+
+const { language, path, project } = Astro.props as { language: Language; path: string; project?: Project };
+const resume = path === "cv";
+const title = project?.name ?? (resume ? language === "es" ? "Currículum" : "Résumé" : undefined);
+const description = project?.summary[language] ?? profile.intro[language];
+---
+<Document {language} {path} {title} {description}>
+  {project ? <Case {language} {project} /> : resume ? <Resume {language} /> : <Home {language} />}
+</Document>
