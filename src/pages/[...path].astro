@@ -18,7 +18,10 @@ export const getStaticPaths = (() => languages.flatMap((language) => [
 const { language, path, project } = Astro.props as { language: Language; path: string; project?: Project };
 const resume = path === "cv";
 const title = project?.name ?? (resume ? language === "es" ? "Currículum" : "Résumé" : undefined);
-const description = project?.summary[language] ?? profile.intro[language];
+const resumeDescription = language === "es"
+  ? "Experiencia, formación, habilidades e idiomas de Ciro Urrustarazú. CV imprimible para roles de desarrollo backend y full-stack."
+  : "Experience, education, skills and languages of Ciro Urrustarazú. Printable résumé for backend and full-stack development roles.";
+const description = project?.summary[language] ?? (resume ? resumeDescription : profile.intro[language]);
 ---
 <Document {language} {path} {title} {description}>
   {project ? <Case {language} {project} /> : resume ? <Resume {language} /> : <Home {language} />}

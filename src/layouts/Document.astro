@@ -22,7 +22,7 @@ const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${pr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f8f7f2" />
+    <meta name="theme-color" content="#f8f9f7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical.href} />
     <link rel="alternate" hreflang="es" href={new URL(route("es", path), Astro.site).href} />
@@ -32,6 +32,11 @@ const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${pr
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:locale" content={es ? "es_AR" : "en_US"} />
+    <meta property="og:image" content={new URL(`/portfolio-${language}.png`, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name} · ${profile.role[language]}`} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip" href="#main">{es ? "Saltar al contenido" : "Skip to content"}</a>

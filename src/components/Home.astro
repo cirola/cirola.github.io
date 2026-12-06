@@ -1,5 +1,6 @@
 ---
 import { experience, otherProjects, profile, projects, route, type Language } from "../data/portfolio";
+import MiniDemo from "./MiniDemo.astro";
 const { language } = Astro.props as { language: Language };
 const es = language === "es";
 ---
@@ -15,13 +16,10 @@ const es = language === "es";
     </div>
   </div>
   <aside class="hero-project" aria-label={es ? "Proyecto principal" : "Featured project"}>
-    <p class="eyebrow">Tienda API</p>
-    <p class="hero-endpoint"><code>GET /api/products</code></p>
-    <p>{es ? "Consulta pública del catálogo con filtros y paginación." : "Public catalog endpoint with filtering and pagination."}</p>
-    <div class="hero-rule"></div>
-    <p class="hero-endpoint"><code>POST /api/products</code></p>
-    <p>{es ? "Creación de productos con permiso de administrador." : "Product creation requires administrator access."}</p>
-    <a class="text-link" href={route(language, "proyectos/tienda-api")}>{es ? "Explorar la API" : "Explore the API"}</a>
+    <p class="eyebrow">{es ? "Caso destacado" : "Featured case study"}</p>
+    <h2>Tienda API</h2>
+    <p>{es ? "Cómo abrir un catálogo al público y controlar quién puede modificarlo." : "How to open a catalog to the public and control who can change it."}</p>
+    <a class="text-link" href={route(language, "proyectos/tienda-api") + "#demo"}>{es ? "Probar el catálogo de ejemplo" : "Try the sample catalog"}</a>
   </aside>
 </section>
 
@@ -36,6 +34,7 @@ const es = language === "es";
         <ul class="tags" aria-label={es ? "Tecnologías" : "Technologies"}>
           {project.stack.map((item) => <li>{item}</li>)}
         </ul>
+        <a class="demo-link" href={route(language, `proyectos/${project.id}`) + "#demo"} aria-label={`${es ? "Probar demo" : "Try demo"} · ${project.name}`}>{es ? "Probar demo" : "Try demo"}</a>
       </article>
     ))}
   </div>
@@ -43,7 +42,12 @@ const es = language === "es";
     <h3>{es ? "Más código" : "More code"}</h3>
     <ul class="plain repository-list">
       {otherProjects.map((project) => (
-        <li><a href={`${profile.github}/${project.id}`}>{project.name}</a><span>{project.text[language]}</span></li>
+        <li><details>
+          <summary>{project.name}</summary>
+          <p>{project.text[language]}</p>
+          <MiniDemo id={project.id} {language} />
+          <a href={`${profile.github}/${project.id}`}>{es ? "Repositorio en GitHub · README en español" : "GitHub repository · README in Spanish"}</a>
+        </details></li>
       ))}
     </ul>
   </div>

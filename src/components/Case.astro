@@ -1,5 +1,6 @@
 ---
 import { profile, route, type Language, type Project } from "../data/portfolio";
+import Demo from "./Demo.astro";
 const { language, project } = Astro.props as { language: Language; project: Project };
 const es = language === "es";
 const repo = `${profile.github}/${project.id}`;
@@ -22,6 +23,7 @@ const flow: Record<string, string> = {
       {project.stack.map((item) => <li>{item}</li>)}
     </ul>
   </header>
+  <Demo {language} id={project.id} />
   <section>
     <h2>{es ? "El problema" : "The problem"}</h2>
     <p>{project.problem[language]}</p>
@@ -45,7 +47,7 @@ const flow: Record<string, string> = {
       </figure>
     )}
     <div class="actions">
-      <a class="button primary" href={repo}>{es ? "Ver repositorio" : "View repository"}</a>
+      <a class="button primary" href={repo}>{es ? "Repositorio en GitHub" : "GitHub repository"} · {project.id === "proof-of-call" ? (es ? "README en inglés" : "English README") : (es ? "README en español" : "Spanish README")}</a>
       <a class="button" href={`${repo}/blob/${project.id === "tienda-api" ? apiRevision : "HEAD"}/${project.evidence.path}`}>{project.evidence.label[language]}</a>
     </div>
   </section>

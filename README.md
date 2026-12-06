@@ -14,6 +14,8 @@ npm run build
 npm run preview
 ```
 
+Después de compilar, `npm test` comprueba las diez rutas en español e inglés, el cambio de idioma por teclado, el diseño a 360 y 1440 px, reglas automáticas de accesibilidad y los seis ejemplos de proyectos. Para la prueba local se usa Google Chrome. El workflow instala Chromium y ejecuta estas pruebas antes de publicar. Las demos funcionan con datos ficticios dentro del navegador.
+
 - `src/data/portfolio.ts` reúne el perfil, la experiencia y la información de los proyectos en español e inglés.
 - `src/components/` contiene las páginas. El diseño vive en `src/styles/site.css`.
 - La URL canónica, el sitemap y robots.txt toman el dominio de `site` en `astro.config.mjs`.

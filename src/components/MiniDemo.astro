@@ -1,0 +1,18 @@
+---
+import type { Language } from "../data/portfolio";
+const { id, language } = Astro.props as { id: string; language: Language };
+const es = language === "es";
+---
+<div class="mini-demo">
+  <p class="eyebrow">{es ? "Ejemplo con datos ficticios" : "Example with sample data"}</p>
+  {id === "todo-app" && <label class="task-example"><input type="checkbox" /> <span>{es ? "Revisar el catálogo de productos" : "Review the product catalog"}</span></label>}
+  {id === "file-organizer" && <details>
+    <summary>{es ? "Previsualizar la clasificación de foto.jpg e informe.pdf" : "Preview how photo.jpg and report.pdf are classified"}</summary>
+    <pre>{es ? "foto.jpg → Imágenes/foto.jpg\ninforme.pdf → Documentos/informe.pdf" : "photo.jpg → Images/photo.jpg\nreport.pdf → Documents/report.pdf"}</pre>
+  </details>}
+  {id === "active-brain" && <details>
+    <summary>{es ? "Consultar una nota de ejemplo" : "Query a sample note"}</summary>
+    <p>{es ? "¿Qué base de datos se eligió para la demo?" : "Which database was chosen for the demo?"}</p>
+    <p>{es ? "SQLite. La nota «Decisiones del prototipo» indica que el equipo necesitaba una base local en un solo archivo." : "SQLite. The “Prototype decisions” note says the team needed a local database in a single file."}</p>
+  </details>}
+</div>
