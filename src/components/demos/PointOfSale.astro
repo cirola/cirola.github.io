@@ -1,0 +1,57 @@
+---
+import type { Language } from "../../data/portfolio";
+const { language } = Astro.props as { language: Language };
+const es = language === "es";
+---
+<div class="pos" data-pos>
+  <div class="pos-grid">
+    <div class="pos-panel">
+      <h3 class="panel-title mono">productos</h3>
+      <div class="table-scroll">
+        <table class="data-table stock-table">
+          <caption class="sr-only">{es ? "Productos y stock" : "Products and stock"}</caption>
+          <thead><tr><th scope="col">{es ? "Producto" : "Product"}</th><th scope="col" class="num">{es ? "Precio" : "Price"}</th><th scope="col" class="num">Stock</th><th scope="col"><span class="sr-only">{es ? "Agregar" : "Add"}</span></th></tr></thead>
+          <tbody data-stock></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pos-panel">
+      <h3 class="panel-title mono">{es ? "venta" : "sale"}</h3>
+      <ul class="cart" data-cart aria-live="polite"></ul>
+      <p class="cart-total"><span>Total</span><strong data-total>$ 0</strong></p>
+      <div class="field-grid">
+        <label class="field"><span>{es ? "Cliente" : "Customer"}</span>
+          <select name="customer"><option value="0">{es ? "Consumidor final" : "Walk-in customer"}</option><option value="1">Obras Pérez SRL</option></select>
+        </label>
+        <label class="field"><span>{es ? "Forma de pago" : "Payment"}</span>
+          <select name="payment"><option value="EFECTIVO">{es ? "Efectivo" : "Cash"}</option><option value="CTA_CTE">{es ? "Cuenta corriente" : "Customer account"}</option></select>
+        </label>
+      </div>
+      <p class="muted small mono" data-account></p>
+      <label class="toggle"><input type="checkbox" name="fail" /><span>{es ? "Simular falla de la base al escribir la bitácora" : "Simulate a database failure while writing the audit log"}</span></label>
+      <div class="demo-actions">
+        <button class="button primary" type="button" data-confirm disabled>{es ? "Confirmar venta" : "Confirm sale"}</button>
+        <button class="button ghost" type="button" data-reset>{es ? "Reiniciar" : "Reset"}</button>
+      </div>
+    </div>
+  </div>
+  <div class="pos-log">
+    <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><em class="mono">mysql · sigiv</em></div>
+    <ol class="sql-log mono" data-log aria-label={es ? "Sentencias de la transacción" : "Transaction statements"}></ol>
+    <p class="result" data-result aria-live="polite"></p>
+  </div>
+  <div class="pos-panel">
+    <h3 class="panel-title mono">{es ? "historial" : "history"}</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <caption class="sr-only">{es ? "Historial de ventas" : "Sales history"}</caption>
+        <thead><tr><th scope="col">{es ? "Venta" : "Sale"}</th><th scope="col">{es ? "Cliente" : "Customer"}</th><th scope="col">{es ? "Pago" : "Payment"}</th><th scope="col" class="num">Total</th><th scope="col">{es ? "Estado" : "Status"}</th></tr></thead>
+        <tbody data-history></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  import { mountPos } from "../../scripts/pos";
+  document.querySelectorAll<HTMLElement>("[data-pos]").forEach(mountPos);
+</script>

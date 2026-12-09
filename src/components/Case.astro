@@ -1,54 +1,65 @@
 ---
-import { profile, route, type Language, type Project } from "../data/portfolio";
+import { projectPath, projects, repoUrl, route, type Language, type Project } from "../data/portfolio";
 import Demo from "./Demo.astro";
 const { language, project } = Astro.props as { language: Language; project: Project };
 const es = language === "es";
-const repo = `${profile.github}/${project.id}`;
-const apiRevision = "0baeac7f0c404a0ecdc9fa59b765afb088bf2d64";
-const flow: Record<string, string> = {
-  "Product service": "Servicio de producto",
-  "Services / DAO": "Servicios / DAO",
-  Commit: "Compromiso",
-  Reveal: "Revelación",
-  Settle: "Resolución",
-};
+const repo = repoUrl(project.id);
+const index = projects.findIndex((item) => item.id === project.id);
+const next = projects[(index + 1) % projects.length];
+const readmeLabel = project.readme === "en" ? (es ? "README en inglés" : "English README") : (es ? "README en español" : "Spanish README");
 ---
-<article class="inner case">
-  <a class="text-link back" href={`${route(language)}#proyectos`}>{es ? "Todos los proyectos" : "All projects"}</a>
-  <header class="inner-header">
-    <p class="eyebrow">{project.area[language]}</p>
-    <h1>{project.name}</h1>
-    <p class="lede">{project.summary[language]}</p>
-    <ul class="tags" aria-label={es ? "Tecnologías" : "Technologies"}>
-      {project.stack.map((item) => <li>{item}</li>)}
-    </ul>
-  </header>
-  <Demo {language} id={project.id} />
-  <section>
-    <h2>{es ? "El problema" : "The problem"}</h2>
-    <p>{project.problem[language]}</p>
-  </section>
-  <section>
-    <h2>{es ? "Decisión técnica" : "Technical decision"}</h2>
-    <p>{project.decision[language]}</p>
-    <figure class="diagram">
-      <figcaption>{es ? "Flujo simplificado" : "Simplified flow"}</figcaption>
-      <ol>{project.flow.map((label) => <li>{es ? flow[label] ?? label : label}</li>)}</ol>
-    </figure>
-  </section>
-  <section>
-    <h2>{es ? "Código y ejecución" : "Source and local setup"}</h2>
-    <p>{project.status[language]}</p>
-    {project.id === "tienda-api" && (
-      <figure class="diagram">
-        <figcaption>{es ? "Respuesta local con catálogo vacío" : "Local response with an empty catalog"}</figcaption>
-        <pre><code>{'GET /api/products?page=1&per_page=20\nHTTP 200\n{"items":[],"total":0,"page":1,"per_page":20,"pages":0}'}</code></pre>
-        <p>{es ? "33 pruebas pasaron con Python 3.12 en el commit" : "33 tests passed on Python 3.12 at commit"} <a href={`${repo}/commit/${apiRevision}`}><code>0baeac7</code></a>.</p>
-      </figure>
-    )}
-    <div class="actions">
-      <a class="button primary" href={repo}>{es ? "Repositorio en GitHub" : "GitHub repository"} · {project.id === "proof-of-call" ? (es ? "README en inglés" : "English README") : (es ? "README en español" : "Spanish README")}</a>
-      <a class="button" href={`${repo}/blob/${project.id === "tienda-api" ? apiRevision : "HEAD"}/${project.evidence.path}`}>{project.evidence.label[language]}</a>
+<article class="case">
+  <header class="case-hero">
+    <div class="wrap">
+      <a class="back mono" href={`${route(language)}#proyectos`}>← {es ? "Todos los proyectos" : "All projects"}</a>
+      <p class="eyebrow"><span class="mono">0{index + 1}</span> · {project.principle[language]} · {project.area[language]}</p>
+      <h1>{project.name}</h1>
+      <p class="question">{project.question[language]}</p>
+      <p class="lede">{project.summary[language]}</p>
+      <ul class="tags" aria-label={es ? "Tecnologías" : "Technologies"}>
+        {project.stack.map((item) => <li>{item}</li>)}
+      </ul>
+      <dl class="metrics">
+        {project.metrics.map((metric) => <div><dt class="sr-only">{metric.label[language]}</dt><dd class="metric-value">{metric.value}</dd><dd class="metric-label">{metric.label[language]}</dd></div>)}
+      </dl>
+      <div class="actions">
+        <a class="button primary" href="#demo">{es ? "Probar la demo" : "Try the demo"}</a>
+        <a class="button" href={repo}>GitHub · {readmeLabel}</a>
+      </div>
     </div>
-  </section>
+  </header>
+  <div class="wrap case-body">
+    <Demo {language} {project} />
+    <div class="case-columns">
+      <section class="reveal">
+        <h2><span class="mono">01</span> {es ? "El problema" : "The problem"}</h2>
+        <p>{project.problem[language]}</p>
+      </section>
+      <section class="reveal">
+        <h2><span class="mono">02</span> {es ? "Decisión técnica" : "Technical decision"}</h2>
+        <p>{project.decision[language]}</p>
+      </section>
+    </div>
+    <figure class="pipeline reveal">
+      <figcaption class="mono">{es ? "flujo simplificado" : "simplified flow"}</figcaption>
+      <ol>{project.flow.map((label) => <li><span>{label[language]}</span></li>)}</ol>
+    </figure>
+    <section class="reveal evidence">
+      <h2><span class="mono">03</span> {es ? "Código y ejecución" : "Source and local setup"}</h2>
+      <p>{project.status[language]}</p>
+      {project.id === "tienda-api" && (
+        <p class="muted">{es ? "33 pruebas pasaron con Python 3.12 en el commit" : "33 tests passed on Python 3.12 at commit"} <a class="mono" href={`${repo}/commit/${project.evidence.revision}`}>{project.evidence.revision.slice(0, 7)}</a>.</p>
+      )}
+      <div class="actions">
+        <a class="button primary" href={repo}>{es ? "Repositorio en GitHub" : "GitHub repository"}</a>
+        <a class="button" href={`${repo}/blob/${project.evidence.revision}/${project.evidence.path}`}>{project.evidence.label[language]}</a>
+      </div>
+    </section>
+    <a class="next-case spotlight reveal" href={route(language, projectPath(next.id))}>
+      <span class="eyebrow">{es ? "Siguiente caso" : "Next case"} · {next.principle[language]}</span>
+      <strong>{next.name}</strong>
+      <span class="muted">{next.question[language]}</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
 </article>

@@ -1,0 +1,59 @@
+---
+import type { Language } from "../../data/portfolio";
+const { language } = Astro.props as { language: Language };
+const es = language === "es";
+const steps = es ? ["Commit", "Fecha límite", "Reveal", "Resolución"] : ["Commit", "Deadline", "Reveal", "Settle"];
+const fields = (prefix: string) => ({ asset: `${prefix}-asset`, direction: `${prefix}-direction`, target: `${prefix}-target`, salt: `${prefix}-salt` });
+const c = fields("commit");
+const r = fields("reveal");
+---
+<div class="registry" data-registry>
+  <ol class="stepper" aria-label={es ? "Etapas" : "Stages"}>
+    {steps.map((step, index) => <li data-step data-state={index === 0 ? "current" : "todo"}><span class="mono">0{index + 1}</span>{step}</li>)}
+  </ol>
+  <div class="registry-grid">
+    <form class="pos-panel" data-commit autocomplete="off">
+      <h3 class="panel-title mono">1 · commit</h3>
+      <div class="field-grid">
+        <label class="field" for={c.asset}><span>{es ? "Activo" : "Asset"}</span><select id={c.asset} name="asset"><option>ETH/USD</option><option>BTC/USD</option></select></label>
+        <label class="field" for={c.direction}><span>{es ? "Dirección" : "Direction"}</span><select id={c.direction} name="direction"><option value="Above">{es ? "Por encima" : "Above"}</option><option value="Below">{es ? "Por debajo" : "Below"}</option></select></label>
+        <label class="field" for={c.target}><span>{es ? "Precio objetivo (USD)" : "Target price (USD)"}</span><input id={c.target} name="target" type="number" min="1" step="any" value="3400" /></label>
+        <div class="field"><label class="field-label" for={c.salt}>{es ? "Sal secreta" : "Secret salt"}</label><span class="input-row"><input id={c.salt} name="salt" class="mono" /><button type="button" class="icon-button" data-salt aria-label={es ? "Generar otra sal" : "Generate another salt"}>↻</button></span></div>
+      </div>
+      <div class="demo-actions"><button class="button primary" type="submit">{es ? "Comprometer" : "Commit"}</button></div>
+      <p class="hash-box"><span class="muted small">{es ? "Compromiso publicado" : "Published commitment"}</span><code class="mono" data-hash>—</code></p>
+    </form>
+    <form class="pos-panel" data-reveal-form autocomplete="off">
+      <h3 class="panel-title mono">2 · reveal</h3>
+      <p class="muted small">{es ? "Podés modificar un campo para intentar cambiar la predicción después de comprometerla." : "Edit any field to try changing the prediction after committing it."}</p>
+      <div class="field-grid">
+        <label class="field" for={r.asset}><span>{es ? "Activo" : "Asset"}</span><select id={r.asset} name="asset"><option>ETH/USD</option><option>BTC/USD</option></select></label>
+        <label class="field" for={r.direction}><span>{es ? "Dirección" : "Direction"}</span><select id={r.direction} name="direction"><option value="Above">{es ? "Por encima" : "Above"}</option><option value="Below">{es ? "Por debajo" : "Below"}</option></select></label>
+        <label class="field" for={r.target}><span>{es ? "Precio objetivo (USD)" : "Target price (USD)"}</span><input id={r.target} name="target" type="number" min="1" step="any" /></label>
+        <label class="field" for={r.salt}><span>{es ? "Sal secreta" : "Secret salt"}</span><input id={r.salt} name="salt" class="mono" /></label>
+      </div>
+      <div class="demo-actions">
+        <button class="button primary" type="submit">{es ? "Revelar" : "Reveal"}</button>
+        <button class="button ghost" type="button" data-forfeit>{es ? "Dejar vencer la ventana" : "Let the window close"}</button>
+      </div>
+    </form>
+  </div>
+  <p class="result" data-output aria-live="polite">{es ? "Elegí una predicción y comprometela." : "Choose a prediction and commit it."}</p>
+  <div class="pos-panel">
+    <h3 class="panel-title mono">{es ? "historial público" : "public record"}</h3>
+    <dl class="stats" data-stats></dl>
+    <div class="table-scroll">
+      <table class="data-table">
+        <caption class="sr-only">{es ? "Historial de predicciones" : "Prediction record"}</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">{es ? "Predicción" : "Prediction"}</th><th scope="col">{es ? "Compromiso" : "Commitment"}</th><th scope="col">{es ? "Estado" : "Status"}</th></tr></thead>
+        <tbody data-ledger></tbody>
+      </table>
+    </div>
+    <div class="demo-actions"><button class="button ghost" type="button" data-reset>{es ? "Reiniciar registro" : "Reset registry"}</button></div>
+  </div>
+  <p class="muted small">{es ? "En la demo la fecha límite pasa al instante y el oráculo devuelve ETH/USD = 3.412,50 y BTC/USD = 61.250. El hash usa SHA-256; el contrato real usa keccak256." : "In the demo the deadline passes instantly and the oracle returns ETH/USD = 3,412.50 and BTC/USD = 61,250. The hash uses SHA-256; the real contract uses keccak256."}</p>
+</div>
+<script>
+  import { mountRegistry } from "../../scripts/registry";
+  document.querySelectorAll<HTMLElement>("[data-registry]").forEach(mountRegistry);
+</script>

@@ -1,102 +1,19 @@
 ---
-import type { Language } from "../data/portfolio";
-const { language, id } = Astro.props as { language: Language; id: string };
+import type { Language, Project } from "../data/portfolio";
+import ApiConsole from "./demos/ApiConsole.astro";
+import CommitReveal from "./demos/CommitReveal.astro";
+import PointOfSale from "./demos/PointOfSale.astro";
+const { language, project } = Astro.props as { language: Language; project: Project };
 const es = language === "es";
 ---
 <section id="demo" class="demo-panel" aria-labelledby="demo-title">
-  <p class="eyebrow">{es ? "Simulación en el navegador · datos ficticios" : "Browser simulation · sample data"}</p>
-  <h2 id="demo-title">{id === "tienda-api" ? (es ? "Consultar el catálogo" : "Query the catalog") : id === "sigiv-ferreteria" ? (es ? "Registrar una venta" : "Record a sale") : (es ? "Revelar una predicción" : "Reveal a prediction")}</h2>
-  {id === "tienda-api" && <div data-catalog>
-    <p>{es ? "Filtrá por precio mínimo para ver qué productos devolvería una consulta." : "Filter by minimum price to see which products a query would return."}</p>
-    <label>{es ? "Precio mínimo (USD)" : "Minimum price (USD)"} <select name="min_price">
-      {[0, 30, 100].map(price => <option value={price}>{price}</option>)}
-    </select></label>
-    <ul class="sample-list">{[[es ? "Teclado" : "Keyboard", 25], [es ? "Auriculares" : "Headphones", 55], [es ? "Cámara" : "Camera", 80]].map(([name,price]) => <li data-price={price}>{name} <strong>USD {price}</strong></li>)}</ul>
-    <code data-query>GET /api/products?min_price=0</code>
-    <output aria-live="polite">{es ? "3 productos" : "3 products"}</output>
-  </div>}
-  {id === "sigiv-ferreteria" && <form data-sale autocomplete="off">
-    <p>{es ? "El inventario inicial tiene 5 taladros. Registrá una venta y probá otra por encima del stock disponible." : "Inventory starts with 5 drills. Record a sale, then try selling more than the remaining stock."}</p>
-    <label>{es ? "Unidades a vender" : "Units to sell"} <input name="quantity" type="number" min="1" step="1" required value="2" /></label>
-    <div class="demo-actions"><button class="button primary" type="submit">{es ? "Registrar venta" : "Record sale"}</button><button type="reset" class="button">{es ? "Reiniciar" : "Reset"}</button></div>
-    <output aria-live="polite">{es ? "Disponibles: 5 · Vendidos: 0" : "Available: 5 · Sold: 0"}</output>
-  </form>}
-  {id === "proof-of-call" && <form data-prediction autocomplete="off">
-    <p>{es ? "Elegí si el precio final superará los 100 puntos. Guardá tu elección y luego revelala. Podés cambiarla antes de revelar para probar la verificación." : "Choose whether the closing price will exceed 100 points. Save your choice and reveal it. Try changing the choice before revealing to test the check."}</p>
-    <label>{es ? "Predicción" : "Prediction"} <select name="prediction">
-      <option value="above">{es ? "Mayor que 100" : "Above 100"}</option>
-      <option value="below">{es ? "Menor que 100" : "Below 100"}</option>
-    </select></label>
-    <div class="demo-actions"><button class="button primary" type="submit" data-save>{es ? "Guardar elección" : "Save choice"}</button><button class="button primary" type="button" data-reveal disabled>{es ? "Revelar" : "Reveal"}</button><button type="reset" class="button">{es ? "Reiniciar" : "Reset"}</button></div>
-    <output aria-live="polite">{es ? "Esperando una predicción." : "Waiting for a prediction."}</output>
-  </form>}
-  <noscript>{es ? "Activá JavaScript para usar los controles de la simulación." : "Enable JavaScript to use the simulation controls."}</noscript>
+  <div class="demo-head">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>{es ? "Demo interactiva · corre en tu navegador · datos ficticios" : "Interactive demo · runs in your browser · sample data"}</p>
+    <h2 id="demo-title">{project.demoTitle[language]}</h2>
+    <p class="muted">{project.demoIntro[language]}</p>
+  </div>
+  {project.id === "tienda-api" && <ApiConsole {language} />}
+  {project.id === "sigiv-ferreteria" && <PointOfSale {language} />}
+  {project.id === "proof-of-call" && <CommitReveal {language} />}
+  <noscript><p class="result">{es ? "Activá JavaScript para usar la demo." : "Enable JavaScript to use the demo."}</p></noscript>
 </section>
-<script>
-  const es = document.documentElement.lang === "es";
-  const catalog = document.querySelector<HTMLElement>("[data-catalog]");
-  if (catalog) {
-    const select = catalog.querySelector("select")!;
-    select.addEventListener("change", () => {
-      let visible = 0;
-      for (const row of catalog.querySelectorAll<HTMLElement>("[data-price]")) {
-        row.hidden = Number(row.dataset.price) < Number(select.value);
-        if (!row.hidden) visible++;
-      }
-      catalog.querySelector("[data-query]")!.textContent = "GET /api/products?min_price=" + select.value;
-      catalog.querySelector("output")!.value = es ? `${visible} productos` : `${visible} products`;
-    });
-  }
-  const sale = document.querySelector<HTMLFormElement>("[data-sale]");
-  if (sale) {
-    let stock = 5;
-    const report = (message: string) => {
-      const balance = es ? `Disponibles: ${stock} · Vendidos: ${5 - stock}` : `Available: ${stock} · Sold: ${5 - stock}`;
-      sale.querySelector("output")!.value = [message, balance].filter(Boolean).join(" — ");
-    };
-    sale.addEventListener("submit", event => {
-      event.preventDefault();
-      const units = sale.querySelector("input")!.valueAsNumber;
-      if (!Number.isSafeInteger(units) || units < 1 || units > stock) {
-        report(es ? "Venta rechazada por cantidad no disponible." : "Sale rejected because the quantity is unavailable.");
-        return;
-      }
-      stock -= units;
-      report(es ? "Venta confirmada." : "Sale confirmed.");
-    });
-    sale.addEventListener("reset", () => { stock = 5; report(""); });
-  }
-  const prediction = document.querySelector<HTMLFormElement>("[data-prediction]");
-  if (prediction) {
-    const select = prediction.querySelector("select")!;
-    const output = prediction.querySelector("output")!;
-    const save = prediction.querySelector<HTMLButtonElement>("[data-save]")!;
-    const reveal = prediction.querySelector<HTMLButtonElement>("[data-reveal]")!;
-    let original = "";
-    prediction.addEventListener("submit", event => {
-      event.preventDefault();
-      if (save.disabled) return;
-      original = select.value;
-      save.disabled = true;
-      reveal.disabled = false;
-      output.value = es ? "Elección registrada. Revelá la predicción." : "Choice recorded. Reveal the prediction.";
-    });
-    reveal.addEventListener("click", () => {
-      if (select.value !== original) {
-        output.value = es ? "La elección difiere de la registrada. Volvé a la opción original para revelar." : "The choice differs from the recorded one. Select the original choice to reveal.";
-        return;
-      }
-      const result = original === "above" ? (es ? "Acierto" : "Correct") : (es ? "Desacierto" : "Incorrect");
-      output.value = es ? `Precio simulado: 110 puntos. ${result}.` : `Simulated price: 110 points. ${result}.`;
-      reveal.disabled = true;
-      select.disabled = true;
-    });
-    prediction.addEventListener("reset", () => {
-      original = "";
-      save.disabled = false;
-      select.disabled = false;
-      reveal.disabled = true;
-      output.value = es ? "Esperando una predicción." : "Waiting for a prediction.";
-    });
-  }
-</script>

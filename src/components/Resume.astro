@@ -1,52 +1,83 @@
 ---
-import { experience, profile, skills, type Language } from "../data/portfolio";
+import { education, experience, languageSkills, period, profile, projectPath, projects, repoUrl, route, skills, type Language } from "../data/portfolio";
 const { language } = Astro.props as { language: Language };
 const es = language === "es";
+const site = new URL(route(language), Astro.site);
+const display = (url: string) => url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 ---
-<article class="inner resume">
-  <header class="inner-header">
-    <p class="eyebrow">{es ? "Currículum" : "Résumé"}</p>
-    <h1>{profile.name}</h1>
-    <p class="role">{profile.role[language]}</p>
-    <p class="lede">{profile.intro[language]}</p>
-    <p>{profile.location} · {es ? "Trabajo remoto" : "Remote work"}</p>
+<div class="wrap resume-wrap">
+  <div class="resume-toolbar">
+    <a class="back mono" href={route(language)}>← {es ? "Inicio" : "Home"}</a>
     <div class="actions">
-      <a class="text-link" href={profile.linkedin}>LinkedIn</a>
-      <a class="text-link" href={profile.github}>GitHub</a>
-      <button class="button print-button" type="button" hidden>{es ? "Imprimir / guardar PDF" : "Print / save PDF"}</button>
+      <a class="button primary" href={profile.cv[language]} download>{es ? "Descargar PDF" : "Download PDF"}</a>
+      <button class="button ghost print-button" type="button" hidden>{es ? "Imprimir" : "Print"}</button>
     </div>
-  </header>
-  <section>
-    <h2>{es ? "Experiencia" : "Experience"}</h2>
-    {experience.map((entry) => (
-      <div class="resume-entry">
-        <h3>{entry.organization}</h3>
-        <p><strong>{entry.title[language]}</strong></p>
-        <p>{entry.text[language]}</p>
+  </div>
+  <article class="resume">
+    <header class="resume-header">
+      <div>
+        <p class="eyebrow">{es ? "Currículum" : "Résumé"}</p>
+        <h1>{profile.name}</h1>
+        <p class="resume-role">{profile.role[language]}</p>
       </div>
-    ))}
-  </section>
-  <section>
-    <h2>{es ? "Formación" : "Education"}</h2>
-    <ul>
-      <li>Universidad Siglo 21 · Licenciatura en Informática ({es ? "en curso" : "computer science degree, in progress"})</li>
-      <li>{es ? "Técnico Universitario en Programación · título finalizado" : "University Technician in Programming · completed credential"}</li>
-      <li>{es ? "Programación Backend" : "Backend Programming"} · Coderhouse</li>
-      <li>Getting Started with Cisco Packet Tracer · Cisco Networking Academy</li>
-      <li><a href={`${profile.github}/ethical-hacking-portfolio`}>{es ? "Bitácora de formación en Linux, redes y seguridad" : "Linux, networking, and security study log"}</a></li>
-    </ul>
-  </section>
-  <section>
-    <h2>{es ? "Habilidades" : "Skills"}</h2>
-    <dl class="skill-list">
-      {skills.map((skill) => <div><dt>{skill.label[language]}</dt><dd>{skill.tools}</dd></div>)}
-    </dl>
-  </section>
-  <section>
-    <h2>{es ? "Idiomas" : "Languages"}</h2>
-    <p>{es ? "Español nativo · Inglés B1" : "Native Spanish · English B1"}</p>
-  </section>
-</article>
+      <ul class="resume-contact mono">
+        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li><a href={profile.linkedin}>{display(profile.linkedin)}</a></li>
+        <li><a href={profile.github}>{display(profile.github)}</a></li>
+        <li><a href={site.href}>{display(site.href)}</a></li>
+        <li>{profile.location} · {es ? "remoto" : "remote"}</li>
+      </ul>
+    </header>
+
+    <section>
+      <h2>{es ? "Perfil" : "Profile"}</h2>
+      <p><strong>{profile.thesis[language]}</strong> {profile.intro[language]} {es ? "Técnico Universitario en Programación, en el tramo final de la Licenciatura en Informática." : "University Technician in Programming, in the final stage of a B.Sc. in Computer Science."} {profile.availability[language]}.</p>
+    </section>
+
+    <section>
+      <h2>{es ? "Experiencia" : "Experience"}</h2>
+      {experience.map((entry) => (
+        <div class="resume-entry">
+          <div class="entry-head">
+            <h3>{entry.title[language]} · {entry.organization}</h3>
+            <p class="mono entry-date">{period(entry, language)}</p>
+          </div>
+          <ul>{entry.highlights.map((item) => <li>{item[language]}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>{es ? "Proyectos" : "Projects"}</h2>
+      {projects.map((project) => (
+        <div class="resume-entry">
+          <div class="entry-head">
+            <h3><a href={new URL(route(language, projectPath(project.id)), Astro.site).href}>{project.name}</a> · {project.principle[language]}</h3>
+            <p class="mono entry-date">{project.stack.slice(0, 4).join(" · ")}</p>
+          </div>
+          <p>{project.summary[language]} <a class="resume-repo mono" href={repoUrl(project.id)}>{display(repoUrl(project.id))}</a></p>
+        </div>
+      ))}
+    </section>
+
+    <div class="resume-columns">
+      <section>
+        <h2>{es ? "Formación" : "Education"}</h2>
+        <ul class="plain-list">
+          {education.map((item) => <li><strong>{item.title[language]}</strong><br /><span class="muted">{item.institution} · {item.status[language]}</span></li>)}
+        </ul>
+      </section>
+      <section>
+        <h2>{es ? "Habilidades" : "Skills"}</h2>
+        <dl class="skill-groups">
+          {skills.map((group) => <div><dt>{group.label[language]}</dt><dd>{group.tools.join(" · ")}</dd></div>)}
+        </dl>
+        <h2 class="sub-h2">{es ? "Idiomas" : "Languages"}</h2>
+        <p>{languageSkills[language]}</p>
+      </section>
+    </div>
+  </article>
+</div>
 <script>
   const printButton = document.querySelector<HTMLButtonElement>(".print-button");
   if (printButton) {

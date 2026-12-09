@@ -1,0 +1,81 @@
+---
+import type { Language } from "../../data/portfolio";
+const { language } = Astro.props as { language: Language };
+const es = language === "es";
+const defaultBody = JSON.stringify({ name: "Hub USB-C", price: 29.9, stock: 15, category_id: 1 }, null, 2);
+const presets = [
+  ["filter", es ? "Filtrar y ordenar" : "Filter and sort", "200"],
+  ["unauthenticated", es ? "Crear sin token" : "Create without token", "401"],
+  ["forbidden", es ? "Crear como cliente" : "Create as customer", "403"],
+  ["invalid", es ? "Datos inválidos" : "Invalid data", "422"],
+  ["created", es ? "Crear como admin" : "Create as admin", "201"],
+];
+---
+<div class="api-console" data-api-console>
+  <div class="presets" role="group" aria-label={es ? "Escenarios rápidos" : "Quick scenarios"}>
+    <span class="presets-label mono">{es ? "Escenarios" : "Scenarios"}</span>
+    {presets.map(([id, label, code]) => (
+      <button type="button" class="chip" data-preset={id}><span class="mono code" data-code={code[0]}>{code}</span>{label}</button>
+    ))}
+  </div>
+  <div class="console-grid">
+    <form class="request" autocomplete="off" novalidate>
+      <fieldset class="segmented">
+        <legend>{es ? "Rol del usuario" : "User role"}</legend>
+        <label><input type="radio" name="role" value="anonymous" checked /><span>{es ? "Anónimo" : "Anonymous"}</span></label>
+        <label><input type="radio" name="role" value="customer" /><span>{es ? "Cliente" : "Customer"}</span></label>
+        <label><input type="radio" name="role" value="admin" /><span>Admin</span></label>
+      </fieldset>
+      <label class="field">
+        <span>Endpoint</span>
+        <select name="endpoint" class="mono">
+          <option value="list">GET /api/products</option>
+          <option value="search">GET /api/products/search</option>
+          <option value="detail">GET /api/products/&#123;id&#125;</option>
+          <option value="create">POST /api/products</option>
+          <option value="delete">DELETE /api/products/&#123;id&#125;</option>
+        </select>
+      </label>
+      <div class="field-grid" data-for="list">
+        <label class="field"><span>category_id</span>
+          <select name="category_id"><option value="">{es ? "Todas" : "All"}</option><option value="1">1 · Periféricos</option><option value="2">2 · Audio</option><option value="3">3 · Monitores</option></select>
+        </label>
+        <label class="field"><span>sort_by</span>
+          <select name="sort_by"><option>created_at</option><option>name</option><option>price</option><option>stock</option></select>
+        </label>
+        <label class="field"><span>min_price</span><input name="min_price" inputmode="decimal" placeholder="0" /></label>
+        <label class="field"><span>max_price</span><input name="max_price" inputmode="decimal" placeholder="—" /></label>
+        <label class="field"><span>order</span><select name="order"><option>desc</option><option>asc</option></select></label>
+        <label class="field"><span>page</span><input name="page" inputmode="numeric" value="1" /></label>
+        <label class="field"><span>per_page</span><input name="per_page" inputmode="numeric" value="5" /></label>
+      </div>
+      <div data-for="search" hidden>
+        <label class="field"><span>q</span><input name="q" value="monitor" /></label>
+      </div>
+      <div data-for="detail delete" hidden>
+        <label class="field"><span>product_id</span><input name="product_id" inputmode="numeric" value="7" /></label>
+      </div>
+      <div data-for="create" hidden>
+        <label class="field"><span>{es ? "Body (JSON)" : "Body (JSON)"}</span><textarea name="body" rows="7" spellcheck="false" class="mono">{defaultBody}</textarea></label>
+      </div>
+      <div class="demo-actions">
+        <button class="button primary" type="submit">{es ? "Enviar petición" : "Send request"}</button>
+        <button class="button ghost" type="button" data-reset>{es ? "Restaurar base" : "Reset database"}</button>
+      </div>
+    </form>
+    <div class="response-pane">
+      <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><em class="mono">localhost:8000</em></div>
+      <pre class="curl mono" data-curl aria-label={es ? "Petición equivalente con curl" : "Equivalent curl request"}></pre>
+      <div class="response" aria-label={es ? "Respuesta" : "Response"}>
+        <div class="response-head"><strong class="status mono" data-status data-family="0">{es ? "Esperando petición" : "Waiting for a request"}</strong><span class="mono muted" data-timing></span></div>
+        <pre class="headers mono" data-headers></pre>
+        <pre class="body mono" data-body tabindex="0"><span class="tok-comment">{es ? "// Elegí un escenario o enviá una petición" : "// Pick a scenario or send a request"}</span></pre>
+      </div>
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </div>
+  </div>
+</div>
+<script>
+  import { mountApiConsole } from "../../scripts/api-console";
+  document.querySelectorAll<HTMLElement>("[data-api-console]").forEach(mountApiConsole);
+</script>

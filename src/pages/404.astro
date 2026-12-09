@@ -1,0 +1,44 @@
+---
+import { profile, route } from "../data/portfolio";
+import Document from "../layouts/Document.astro";
+---
+<Document language="es" path="404" title="404" description="Página no encontrada · Page not found" standalone>
+  <section class="not-found">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap not-found-inner">
+      <p class="status-pill mono" data-en="HTTP 404 · Not Found">HTTP 404 · No encontrado</p>
+      <h1 class="glitch" data-text="404">404</h1>
+      <div class="terminal static">
+        <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><em class="mono">curl</em></div>
+        <pre class="mono"><span class="t-cmd">GET <span data-path>/…</span></span>
+<span class="t-warn">HTTP/1.1 404 Not Found</span>
+<span class="t-out">{'{"error": {"code": 404, "message": "'}<span data-en="Page not found">Página no encontrada</span>{'"}}'}</span></pre>
+      </div>
+      <p class="lede" data-en="This address does not exist or was moved. Projects and demos are still one click away.">Esta dirección no existe o cambió de lugar. Los proyectos y las demos siguen a un clic.</p>
+      <div class="actions">
+        <a class="button primary" href={route("es")} data-home data-en="Go to home">Ir al inicio</a>
+        <a class="button" href={`${route("es")}#proyectos`} data-projects data-en="See projects">Ver proyectos</a>
+        <a class="text-link mono" href={`mailto:${profile.email}`} data-en="Report a broken link">Avisar de un enlace roto</a>
+      </div>
+    </div>
+  </section>
+  <script>
+    const path = window.location.pathname;
+    const pathEl = document.querySelector("[data-path]");
+    if (pathEl) pathEl.textContent = path;
+    if (path.startsWith("/en/") || path === "/en") {
+      document.documentElement.lang = "en";
+      document.title = "404 | Page not found";
+      document.querySelectorAll<HTMLElement>("[data-en]").forEach((element) => (element.textContent = element.dataset.en ?? ""));
+      document.querySelector("[data-home]")?.setAttribute("href", "/en/");
+      document.querySelector("[data-projects]")?.setAttribute("href", "/en/#proyectos");
+      const language = document.querySelector<HTMLAnchorElement>("a.language");
+      if (language) {
+        language.textContent = "ES";
+        language.href = "/";
+        language.lang = "es";
+        language.hreflang = "es";
+      }
+    }
+  </script>
+</Document>
